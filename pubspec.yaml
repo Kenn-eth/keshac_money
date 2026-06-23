@@ -1,0 +1,76 @@
+name: moneta
+description: "Moneta — Nigerian personal financial intelligence. Know your money."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.7.0 <4.0.0"
+  flutter: ">=3.29.0"
+
+# Exact pins (no ^ or ~) for a reproducible, auditable supply chain.
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: 1.0.9
+
+  # State management (replaces global state + data-fetching libraries).
+  flutter_riverpod: 3.3.2
+  riverpod_annotation: 4.0.3
+
+  # Navigation.
+  go_router: 17.3.0
+
+  # Backend: Postgres, auth, realtime, storage, edge functions.
+  supabase_flutter: 2.15.0
+
+  # Nigeria-specific integrations.
+  mono_flutter: 4.0.4 # Bank linking & transaction import (Mono Connect).
+
+  # Cross-platform infrastructure.
+  onesignal_flutter: 5.6.2 # Push notifications.
+  sentry_flutter: 9.22.0 # Crash reporting & error tracking.
+
+  # Config & formatting.
+  flutter_dotenv: 6.0.1 # Loads .env (publishable keys only — never secrets).
+  intl: 0.20.2 # Naira/date formatting.
+
+  # Immutable models & JSON (code-gen via build_runner).
+  freezed_annotation: 3.1.0
+  json_annotation: 4.12.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+  # Code generation. Ranges while the codegen ecosystem settles on analyzer 9+;
+  # re-pin exact once `pub get` resolves a set.
+  build_runner: ">=2.4.0 <3.0.0"
+  riverpod_generator: ">=4.0.0 <5.0.0"
+  freezed: ">=2.5.0 <4.0.0"
+  json_serializable: ">=6.7.0 <7.0.0"
+
+  # NOTE: riverpod_lint + custom_lint are temporarily omitted. The Riverpod
+  # code generator now requires analyzer >=9, but the latest custom_lint is
+  # still capped at analyzer <=8, so the two cannot co-resolve. Re-add both
+  # (and the `custom_lint` plugin in analysis_options.yaml) once custom_lint
+  # ships an analyzer-9 release.
+
+  # Symbolicates Sentry release builds in CI (Codemagic).
+  sentry_dart_plugin: 3.4.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - .env # Copy .env.example to .env before the first build.
+    - assets/images/
+    - assets/icons/
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
