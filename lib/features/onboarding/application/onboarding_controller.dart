@@ -3,12 +3,12 @@ import 'package:moneta/features/onboarding/domain/diagnostic_models.dart';
 import 'package:moneta/features/onboarding/domain/diagnostic_questions.dart';
 import 'package:moneta/features/onboarding/domain/diagnostic_scorer.dart';
 
-enum OnboardingStage { welcome, questions, result }
+enum OnboardingStage { intro, welcome, questions, result }
 
 /// Immutable state for the guest diagnostic flow.
 class OnboardingState {
   const OnboardingState({
-    this.stage = OnboardingStage.welcome,
+    this.stage = OnboardingStage.intro,
     this.index = 0,
     this.answers = const {},
     this.result,
@@ -42,6 +42,9 @@ class OnboardingState {
 class OnboardingController extends Notifier<OnboardingState> {
   @override
   OnboardingState build() => const OnboardingState();
+
+  void completeIntro() =>
+      state = state.copyWith(stage: OnboardingStage.welcome);
 
   void start() =>
       state = state.copyWith(stage: OnboardingStage.questions, index: 0);
