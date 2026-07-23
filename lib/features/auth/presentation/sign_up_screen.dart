@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:moneta/app/router/app_routes.dart';
 import 'package:moneta/app/theme/app_spacing.dart';
 import 'package:moneta/features/auth/application/sign_up_controller.dart';
 
@@ -26,12 +28,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    await ref.read(authFormControllerProvider.notifier).submit(
+    final ok = await ref.read(authFormControllerProvider.notifier).submit(
           email: _email.text.trim(),
           password: _password.text,
           fullName: _name.text.trim(),
         );
-    // Router redirect will send us to /home on success.
+    // Navigate explicitly on success. The router's auth redirect is a guard
+    // for direct navigation, but the happy path shouldn't depend on the
+    // refreshListenable firing in time — drive it from the result here.
+    if (ok && mounted) context.go(AppRoutes.home);
   }
 
   @override

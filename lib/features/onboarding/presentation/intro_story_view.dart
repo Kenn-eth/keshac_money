@@ -4,10 +4,11 @@ import 'package:moneta/app/theme/app_spacing.dart';
 
 /// A WhatsApp-status-style intro that plays before the guest diagnostic.
 ///
-/// Four full-bleed slides auto-advance every [_slideDuration]. Tapping the
-/// right half moves forward, tapping the left half moves back, and a long-
-/// press pauses the current slide. When the last slide completes (or the
-/// user hits Skip) [onDone] is called.
+/// Four full-bleed slides auto-advance every [_slideDuration]. The screen is
+/// split into three tap zones: the left third moves back, the right third
+/// moves forward, and the middle third pauses (tap again to resume) the
+/// current slide. When the last slide completes (or the user hits Skip)
+/// [onDone] is called.
 class IntroStoryView extends StatefulWidget {
   const IntroStoryView({super.key, required this.onDone});
 
@@ -22,6 +23,7 @@ class _IntroStoryViewState extends State<IntroStoryView>
   static const Duration _slideDuration = Duration(seconds: 5);
 
   int _index = 0;
+  bool _paused = false;
   late final AnimationController _progress;
 
   @override
@@ -45,17 +47,34 @@ class _IntroStoryViewState extends State<IntroStoryView>
       widget.onDone();
       return;
     }
-    setState(() => _index += 1);
+    setState(() {
+      _index += 1;
+      _paused = false;
+    });
     _progress
       ..reset()
       ..forward();
   }
 
   void _prev() {
-    if (_index > 0) setState(() => _index -= 1);
+    setState(() {
+      if (_index > 0) _index -= 1;
+      _paused = false;
+    });
     _progress
       ..reset()
       ..forward();
+  }
+
+  /// Middle-zone tap: freezes the current slide's progress in place, or
+  /// resumes it from where it left off.
+  void _togglePause() {
+    setState(() => _paused = !_paused);
+    if (_paused) {
+      _progress.stop();
+    } else {
+      _progress.forward();
+    }
   }
 
   @override
@@ -90,24 +109,63 @@ class _IntroStoryViewState extends State<IntroStoryView>
             ),
           ),
 
-          // 2. Tap zones: left half = back, right half = forward.
-          //    onTapDown fires on finger-down (no wait for lift) so nav feels
-          //    instant.
+          // 2. Tap zones: left third = back, middle third = pause/resume,
+          //    right third = forward. Nav zones use onTapDown so they fire on
+          //    finger-down (no wait for lift) and feel instant; the middle
+          //    uses onTap so a pause toggle needs a deliberate lift.
           Row(
             children: [
               Expanded(
+                flex: 3,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTapDown: (_) => _prev(),
                 ),
               ),
               Expanded(
+                flex: 4,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _togglePause,
+                ),
+              ),
+              Expanded(
+                flex: 3,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTapDown: (_) => _next(),
                 ),
               ),
             ],
+          ),
+
+          // 2b. Paused indicator — a small pill that fades in while the middle
+          //     zone has the slide held. IgnorePointer so it never eats a tap.
+          Positioned(
+            top: 0,
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: Center(
+                child: AnimatedOpacity(
+                  opacity: _paused ? 1.0 : 0.0,
+                  duration: const Duration(milliseconds: 150),
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.45),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.pause,
+                      color: AppColors.onBrand,
+                      size: 36,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
 
           // 3. Bottom copy — sits above tap zones but ignores pointer so the
