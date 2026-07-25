@@ -50,11 +50,9 @@ class AuthFormController extends Notifier<AuthFormState> {
           fullName: fullName ?? '',
         );
         final onboarding = ref.read(onboardingControllerProvider);
-        if (onboarding.result != null) {
-          await service.saveGuestDiagnostic(
-            result: onboarding.result!,
-            answers: onboarding.answers,
-          );
+        final diagnosis = onboarding.diagnosis;
+        if (diagnosis != null) {
+          await service.saveGuestDiagnostic(result: diagnosis.result);
         }
       } else {
         await service.signIn(email: email, password: password);

@@ -24,25 +24,25 @@ class WelcomeView extends StatelessWidget {
               Text('Know your money.', style: t.displaySmall),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'Answer 10 quick questions and get your financial health score '
-                '— in about two minutes.',
+                'Connect your bank and get a real diagnosis of your financial '
+                'health — from your actual transactions, in seconds.',
                 style: t.bodyLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
-              const _TrustPoint(text: 'No sign-up needed to see your score'),
-              const _TrustPoint(text: 'No bank details, no account access'),
+              const _TrustPoint(text: 'No sign-up needed to see your diagnosis'),
+              const _TrustPoint(text: 'Read-only — we can never move your money'),
               const _TrustPoint(text: 'Built for Nigerian money realities'),
               const Spacer(flex: 3),
               FilledButton(
                 onPressed: onStart,
-                child: const Text('Check my score'),
+                child: const Text('Diagnose my money'),
               ),
               const SizedBox(height: AppSpacing.md),
               Center(
                 child: Text(
-                  'Free. Nothing to install.',
+                  'Free. Secured by Mono.',
                   style: t.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),

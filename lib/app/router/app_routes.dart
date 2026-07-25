@@ -10,6 +10,8 @@ abstract final class AppRoutes {
   static const String diagnosticResult = '/onboarding/result';
   static const String signUp = '/sign-up';
   static const String home = '/home';
+  static const String chat = '/chat';
+  static const String learn = '/learn';
   static const String addTransaction = '/transactions/add';
 
   // Phase 2 — Core tools.

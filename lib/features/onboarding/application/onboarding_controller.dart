@@ -1,44 +1,36 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:moneta/features/onboarding/domain/diagnostic_models.dart';
-import 'package:moneta/features/onboarding/domain/diagnostic_questions.dart';
-import 'package:moneta/features/onboarding/domain/diagnostic_scorer.dart';
+import 'package:moneta/features/bank_linking/data/mock_mono_data.dart';
+import 'package:moneta/features/health_engine/application/health_engine.dart';
+import 'package:moneta/features/health_engine/domain/health_diagnosis.dart';
 
-enum OnboardingStage { intro, welcome, questions, result }
+/// The guest onboarding stages. The diagnostic is no longer a questionnaire —
+/// the user connects their bank and the engine diagnoses them from real
+/// transaction data.
+enum OnboardingStage { intro, welcome, connect, analyzing, result }
 
-/// Immutable state for the guest diagnostic flow.
+/// Immutable state for the guest onboarding flow.
 class OnboardingState {
   const OnboardingState({
     this.stage = OnboardingStage.intro,
-    this.index = 0,
-    this.answers = const {},
-    this.result,
+    this.diagnosis,
   });
 
   final OnboardingStage stage;
-  final int index;
-  final Map<String, int> answers;
-  final DiagnosticResult? result;
-
-  DiagnosticQuestion get question => kDiagnosticQuestions[index];
-  int get total => kDiagnosticQuestions.length;
-  int? get selected => answers[question.id];
+  final HealthDiagnosis? diagnosis;
 
   OnboardingState copyWith({
     OnboardingStage? stage,
-    int? index,
-    Map<String, int>? answers,
-    DiagnosticResult? result,
+    HealthDiagnosis? diagnosis,
   }) {
     return OnboardingState(
       stage: stage ?? this.stage,
-      index: index ?? this.index,
-      answers: answers ?? this.answers,
-      result: result ?? this.result,
+      diagnosis: diagnosis ?? this.diagnosis,
     );
   }
 }
 
-/// Drives the welcome → questions → result flow and computes the score.
+/// Drives intro → welcome → connect → analyzing → result, running the health
+/// engine over the imported (mock) Mono transactions.
 class OnboardingController extends Notifier<OnboardingState> {
   @override
   OnboardingState build() => const OnboardingState();
@@ -46,29 +38,33 @@ class OnboardingController extends Notifier<OnboardingState> {
   void completeIntro() =>
       state = state.copyWith(stage: OnboardingStage.welcome);
 
-  void start() =>
-      state = state.copyWith(stage: OnboardingStage.questions, index: 0);
+  /// Move to the connect-bank screen.
+  void start() => state = state.copyWith(stage: OnboardingStage.connect);
 
-  /// Records the chosen option for the current question and advances. On the
-  /// last question this scores the answers and moves to the result.
-  void answer(int optionIndex) {
-    final answers = {...state.answers, state.question.id: optionIndex};
-    if (state.index >= state.total - 1) {
-      state = state.copyWith(
-        answers: answers,
-        stage: OnboardingStage.result,
-        result: DiagnosticScorer.score(answers),
-      );
-    } else {
-      state = state.copyWith(answers: answers, index: state.index + 1);
-    }
+  /// Simulate the Mono import, then run the engine on the returned
+  /// transactions and land on the result.
+  ///
+  /// TODO(backend): swap [MockMonoData] for the live Mono Connect fetch.
+  Future<void> importTransactions() async {
+    state = state.copyWith(stage: OnboardingStage.analyzing);
+    await Future<void>.delayed(const Duration(milliseconds: 1600));
+
+    final diagnosis =
+        HealthEngine.diagnose(MockMonoData.defaultAccount.transactions);
+    state = state.copyWith(
+      stage: OnboardingStage.result,
+      diagnosis: diagnosis,
+    );
   }
 
   void back() {
-    if (state.index > 0) {
-      state = state.copyWith(index: state.index - 1);
-    } else {
-      state = state.copyWith(stage: OnboardingStage.welcome);
+    switch (state.stage) {
+      case OnboardingStage.connect:
+        state = state.copyWith(stage: OnboardingStage.welcome);
+      case OnboardingStage.welcome:
+        state = state.copyWith(stage: OnboardingStage.intro);
+      default:
+        break;
     }
   }
 }

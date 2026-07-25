@@ -37,7 +37,7 @@ class AuthService {
   /// route straight to the dashboard.
   Future<void> saveGuestDiagnostic({
     required DiagnosticResult result,
-    required Map<String, int> answers,
+    Map<String, dynamic> answers = const {},
   }) async {
     final uid = _client.auth.currentUser?.id;
     if (uid == null) return;
